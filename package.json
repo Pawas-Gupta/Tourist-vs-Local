@@ -1,0 +1,31 @@
+{
+  "name": "tourist-local-reality-checker",
+  "version": "1.0.0",
+  "description": "A web-based application that provides authentic local insights about places in Agra, India",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "demo": "node demo.js"
+  },
+  "keywords": ["tourism", "local", "agra", "travel", "reality-checker"],
+  "author": "Tourist Local Reality Checker Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0",
+    "fast-check": "^3.15.0"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "@types/express": "^4.17.0"
+  }
+}

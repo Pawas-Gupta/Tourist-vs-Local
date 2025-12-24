@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist vs Local — Reality Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #submitBtn {
+            padding: 16px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #submitBtn:hover:not(:disabled) {
+            background: #5a6fd8;
+        }
+
+        #submitBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .examples {
+            margin-top: 15px;
+        }
+
+        .examples p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .example-queries {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-query {
+            background: #f1f3f4;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #5f6368;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .example-query:hover {
+            background: #e8eaed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .response-panel {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .response-section {
+            margin-bottom: 24px;
+        }
+
+        .response-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .response-section h3 {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .response-section .content {
+            color: #555;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .verdict {
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 12px 16px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .verdict.tourist-trap {
+            background: #fee;
+            color: #c53030;
+            border: 1px solid #fed7d7;
+        }
+
+        .verdict.mixed {
+            background: #fffbeb;
+            color: #d69e2e;
+            border: 1px solid #faf089;
+        }
+
+        .verdict.local-favorite {
+            background: #f0fff4;
+            color: #38a169;
+            border: 1px solid #9ae6b4;
+        }
+
+        .verdict.unknown {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .example-queries {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tourist vs Local</h1>
+            <p>Reality Checker for Agra, India</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        placeholder="Ask about a place in Agra... (e.g., 'Is Taj Mahal worth visiting?')"
+                        maxlength="200"
+                    >
+                    <button id="submitBtn">Check Reality</button>
+                </div>
+
+                <div class="examples">
+                    <p>Try these examples:</p>
+                    <div class="example-queries">
+                        <span class="example-query">Taj Mahal</span>
+                        <span class="example-query">Is Sadar Bazaar worth visiting?</span>
+                        <span class="example-query">What about Mehtab Bagh?</span>
+                        <span class="example-query">Agra Fort</span>
+                        <span class="example-query">Tell me about Soami Bagh</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Checking local reality...
+            </div>
+
+            <div class="response-panel" id="responsePanel">
+                <div class="response-section">
+                    <h3>Verdict</h3>
+                    <div class="verdict" id="verdict"></div>
+                </div>
+
+                <div class="response-section">
+                    <h3>Local Reality</h3>
+                    <div class="content" id="localReality"></div>
+                </div>
+
+                <div class="response-section">
+                    <h3>Best Time to Visit</h3>
+                    <div class="content" id="bestTime"></div>
+                </div>
+
+                <div class="response-section">
+                    <h3>Local Alternative</h3>
+                    <div class="content" id="localAlternative"></div>
+                </div>
+
+                <div class="response-section">
+                    <h3>Cultural & Behavior Tips</h3>
+                    <div class="content" id="culturalTips"></div>
+                </div>
+            </div>
+
+            <div class="error" id="errorPanel" style="display: none;">
+                <strong>Error:</strong> <span id="errorMessage"></span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Powered by authentic local knowledge • Agra, Uttar Pradesh, India</p>
+        </div>
+    </div>
+
+    <script>
+        const queryInput = document.getElementById('queryInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const responsePanel = document.getElementById('responsePanel');
+        const errorPanel = document.getElementById('errorPanel');
+
+        // Example query handlers
+        document.querySelectorAll('.example-query').forEach(example => {
+            example.addEventListener('click', () => {
+                queryInput.value = example.textContent;
+                queryInput.focus();
+            });
+        });
+
+        // Submit handlers
+        submitBtn.addEventListener('click', handleSubmit);
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSubmit();
+            }
+        });
+
+        async function handleSubmit() {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                queryInput.focus();
+                return;
+            }
+
+            // Show loading state
+            loading.style.display = 'block';
+            responsePanel.style.display = 'none';
+            errorPanel.style.display = 'none';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResponse(data.response);
+                } else {
+                    displayError(data.error || 'An error occurred while processing your query.');
+                }
+            } catch (error) {
+                displayError('Failed to connect to the server. Please try again.');
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function displayResponse(response) {
+            // Set verdict with appropriate styling
+            const verdictEl = document.getElementById('verdict');
+            verdictEl.textContent = response.verdict;
+            
+            // Apply verdict styling
+            verdictEl.className = 'verdict';
+            if (response.verdict.includes('❌')) {
+                verdictEl.classList.add('tourist-trap');
+            } else if (response.verdict.includes('⚠️')) {
+                if (response.verdict.includes('Mixed')) {
+                    verdictEl.classList.add('mixed');
+                } else {
+                    verdictEl.classList.add('unknown');
+                }
+            } else if (response.verdict.includes('✅')) {
+                verdictEl.classList.add('local-favorite');
+            }
+
+            // Set other sections
+            document.getElementById('localReality').textContent = response.localReality;
+            document.getElementById('bestTime').textContent = response.bestTimeToVisit;
+            document.getElementById('localAlternative').textContent = response.localAlternative;
+            document.getElementById('culturalTips').textContent = response.culturalBehaviorTips;
+
+            responsePanel.style.display = 'block';
+            responsePanel.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            errorPanel.style.display = 'block';
+            errorPanel.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Focus input on page load
+        window.addEventListener('load', () => {
+            queryInput.focus();
+        });
+    </script>
+</body>
+</html>
